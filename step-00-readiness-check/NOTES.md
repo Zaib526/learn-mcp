@@ -1,5 +1,8 @@
 # Step 00 notes: readiness check
 
+Route: On my own
+Hours: total 6 (in class and at home together, not split)
+
 ## Tool versions
 
 Checked on 2026-12-20 on Windows 11, in `learn-mcp/`:
@@ -35,6 +38,6 @@ Also installed: Microsoft Visual C++ Redistributable (Cloudflare's local runtime
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: setup
+- What was hard and how I got past it: TypeScript; reading the explained answers
+- What I will learn next on my own: TypeScript

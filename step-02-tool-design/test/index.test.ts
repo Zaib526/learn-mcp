@@ -1,0 +1,104 @@
+import { exports } from "cloudflare:workers";
+import { describe, expect, it } from "vite-plus/test";
+
+const MCP_URL = "https://example.com/mcp";
+
+// Returns `any` on purpose: the tests poke into JSON-RPC replies of different shapes.
+async function mcpRequest(id: number, method: string, params: unknown): Promise<any> {
+	const response = await exports.default.fetch(MCP_URL, {
+		method: "POST",
+		headers: {
+			"content-type": "application/json",
+			accept: "application/json, text/event-stream",
+			"mcp-protocol-version": "2025-11-25",
+		},
+		body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+	});
+	expect(response.status).toBe(200);
+	const text = await response.text();
+	// The handler may answer as plain JSON or as one Server-Sent Event.
+	const json = text.trimStart().startsWith("{")
+		? text
+		: text
+				.split("\n")
+				.filter((line) => line.startsWith("data:"))
+				.map((line) => line.slice(5).trim())
+				.join("");
+	return JSON.parse(json);
+}
+
+const call = (id: number, name: string, args: object) =>
+	mcpRequest(id, "tools/call", { name, arguments: args }).then((reply) => reply.result);
+
+// The first request also loads the Worker, which can take a few seconds on a cold start.
+describe("learn-mcp-step-02 notes", { timeout: 30_000 }, () => {
+	it("lists the four notes tools with the right annotations", async () => {
+		const { result } = await mcpRequest(1, "tools/list", {});
+		const byName = Object.fromEntries(
+			result.tools.map((tool: { name: string }) => [tool.name, tool]),
+		);
+		expect(Object.keys(byName).sort()).toEqual([
+			"create_note",
+			"delete_note",
+			"get_note",
+			"list_notes",
+		]);
+		expect(byName.list_notes.annotations.readOnlyHint).toBe(true);
+		expect(byName.get_note.annotations.readOnlyHint).toBe(true);
+		expect(byName.delete_note.annotations.destructiveHint).toBe(true);
+	});
+
+	it("creates, lists, reads and deletes a note", async () => {
+		const created = await call(10, "create_note", {
+			title: "Karachi Foods wants a price list",
+			body: "Called Ali at Karachi Foods. He wants a price list on Friday.",
+			category: "call",
+		});
+		const id = created.structuredContent.note.id;
+		expect(id).toMatch(/^[0-9a-f-]{36}$/);
+
+		const listed = await call(11, "list_notes", {});
+		expect(listed.structuredContent.notes.map((n: { id: string }) => n.id)).toContain(id);
+		// The list shows summaries only, never the full body.
+		expect(JSON.stringify(listed.structuredContent)).not.toContain("He wants a price list");
+
+		const read = await call(12, "get_note", { id });
+		expect(read.structuredContent.note.body).toContain("price list on Friday");
+		expect(read.content[0].text).toContain("<note_text>");
+
+		const deleted = await call(13, "delete_note", { id });
+		expect(deleted.structuredContent.deletedId).toBe(id);
+
+		const gone = await call(14, "get_note", { id });
+		expect(gone.isError).toBe(true);
+		expect(gone.content[0].text).toContain("list_notes");
+	});
+
+	it("pages through notes with a cursor", async () => {
+		for (let i = 0; i < 3; i++) {
+			await call(20 + i, "create_note", { title: `Note ${i}`, body: `Body ${i}` });
+		}
+		const first = await call(30, "list_notes", { limit: 2 });
+		expect(first.structuredContent.notes).toHaveLength(2);
+		expect(first.structuredContent.nextCursor).toBeTypeOf("string");
+	});
+
+	it("returns recoverable errors for bad input", async () => {
+		const missing = await call(40, "delete_note", { id: crypto.randomUUID() });
+		expect(missing.isError).toBe(true);
+
+		const badId = await call(41, "get_note", { id: "not-an-id" });
+		expect(badId.isError).toBe(true);
+
+		const badCategory = await call(42, "create_note", { title: "x", body: "y", category: "gossip" });
+		expect(badCategory.isError).toBe(true);
+	});
+
+	it("keeps no state between 20 concurrent requests", async () => {
+		const titles = Array.from({ length: 20 }, (_, i) => `Concurrent ${i}`);
+		const replies = await Promise.all(
+			titles.map((title, i) => call(100 + i, "create_note", { title, body: "parallel" })),
+		);
+		replies.forEach((reply, i) => expect(reply.structuredContent.note.title).toBe(titles[i]));
+	});
+});
