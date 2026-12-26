@@ -1,6 +1,6 @@
 # Step 01 notes
 
-Live `/mcp` URL: _not deployed yet (add it here after `cf deploy`)_
+Live `/mcp` URL: https://learn-mcp-step-01.zaibunnisa82-ai.workers.dev/mcp
 
 ## What this server is
 
@@ -23,13 +23,13 @@ A minimal remote MCP server on Cloudflare Workers with two read-only tools:
 
 ```powershell
 npm install
-npm run dev         # local server at http://localhost:8787/mcp
+npm run dev         # local server; the MCP endpoint is the printed URL + /mcp (usually http://localhost:5173/mcp)
 npm test            # 3 tests, including 20 concurrent greet calls
 npm run typecheck   # cf workers types && tsc
 npm run deploy      # cf deploy (needs npx cf auth login first)
 ```
 
-Inspect locally: run `npx @modelcontextprotocol/inspector`, choose **Streamable HTTP**, enter `http://localhost:8787/mcp` and click **Connect**.
+Inspect locally: run `npx @modelcontextprotocol/inspector`, choose **Streamable HTTP**, enter the local URL that `npm run dev` prints followed by `/mcp` (usually `http://localhost:5173/mcp`) and click **Connect**.
 
 ## Why the McpServer is built inside the factory
 
