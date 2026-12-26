@@ -1,6 +1,8 @@
 # Step 02 notes
 
 Live `/mcp` URL: https://learn-mcp-step-02.zaibunnisa82-ai.workers.dev/mcp
+Route: On my own
+Hours: total 1.5 (in class and at home together, not split)
 
 ## What changed from step 01
 
@@ -39,14 +41,19 @@ Try each in a new chat in Claude and in ChatGPT with only this step's connector 
 4. "That price list note is done now, please get rid of it." → `list_notes`, then `delete_note` (the host should ask you to confirm)
 5. "Remind me to follow up with Lahore Traders next Tuesday about their late payment." → `create_note` with category `follow_up`
 
+**Tested on 26 December 2026:**
+
+- Claude (`claude.png`): "Jot down that I called Ali at Karachi Foods..." → Claude used `create_note` ("Save a new account note") and saved a call note.
+- ChatGPT (`chatgpt.png`): "Jot down that I met Sara at Multan Textiles and she wants a product demo on Monday." → saved a meeting note. Checked on the server: the note was created at 12:02 UTC. An earlier ChatGPT try with the Karachi Foods prompt said "saved", but no new note reached the server, so check the store, not only the reply.
+
 If a tool is never picked, put the user's words into the start of its description (for example add "remove" or "erase" to `delete_note`, or "jot down" and "log" to `create_note`).
 
 ## Practice answers
 
-Practice: _(write your 15 answers here before opening the answers)_
+Practice: questions 1 to 15 reviewed with answers, not attempted.
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: that "saved" must be checked on the server
+- What was hard and how I got past it: adding the connector; I got past it through AI
+- What I will learn next on my own: MCP apps
