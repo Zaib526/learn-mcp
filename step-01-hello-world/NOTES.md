@@ -1,6 +1,8 @@
 # Step 01 notes
 
 Live `/mcp` URL: https://learn-mcp-step-01.zaibunnisa82-ai.workers.dev/mcp
+Route: On my own
+Hours: total 2 (in class and at home together, not split)
 
 ## What this server is
 
@@ -37,10 +39,10 @@ A Worker isolate serves many requests at once, and anything at module level live
 
 ## Practice answers
 
-Practice: _(write your 15 answers here before opening the answers)_
+Practice: 1 C, 2 A, 3 A (my own answers, given before seeing the key). Questions 4 to 15: reviewed with answers, not attempted.
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: how to save and change info
+- What was hard and how I got past it: checking and questions
+- What I will learn next on my own: MCP app
