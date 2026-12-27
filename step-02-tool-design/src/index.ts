@@ -86,7 +86,7 @@ function createServer(): McpServer {
 		{
 			title: "List account notes",
 			description:
-				"List the saved account notes (calls, meetings, follow-ups), Use this to see which notes exist or to find a note's ID before reading or deleting it. Returns titles only, not full text; call get_note for a note's full text. Results come in pages: pass nextCursor to get more.",
+				"List the saved account notes (calls, meetings, follow-ups). Use this to see which notes exist or to find a note's ID before reading or deleting it. Returns titles only, not full text; call get_note for a note's full text. Results come in pages: pass nextCursor to get more.",
 			inputSchema: ListNotesInput,
 			outputSchema: ListNotesOutput,
 			annotations: { readOnlyHint: true, openWorldHint: false },

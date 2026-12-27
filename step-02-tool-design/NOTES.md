@@ -26,7 +26,7 @@ Bad vs good design: see [TOOL-DESIGN.md](TOOL-DESIGN.md) and [examples/bad-tool.
 ```powershell
 npm install
 npm run dev         # MCP endpoint: the printed URL + /mcp (usually http://localhost:5173/mcp)
-npm test            # 5 tests: tools and annotations, full create/list/read/delete, paging, errors, 20 concurrent creates
+npm test            # 6 tests: tools and annotations, full create/list/read/delete, paging, errors, wrong cursor, 20 concurrent creates
 npm run typecheck   # cf workers types && tsc
 npm run deploy      # cf deploy
 ```
