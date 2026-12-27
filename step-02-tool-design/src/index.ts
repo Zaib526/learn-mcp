@@ -72,6 +72,10 @@ const notFound = (id: string) =>
 		`No note has the ID "${id}". Call list_notes to see the notes that exist and their IDs, then try again.`,
 	);
 
+/** True when KV refused the page cursor, as opposed to any other KV failure. */
+const isInvalidCursor = (error: unknown) =>
+	error instanceof Error && /invalid cursor/i.test(error.message);
+
 // ---- The MCP server, built fresh for every request ----
 
 function createServer(): McpServer {
@@ -88,7 +92,15 @@ function createServer(): McpServer {
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async ({ limit, cursor }) => {
-			const page = await listNotes(env.NOTES, limit, cursor);
+			let page: Awaited<ReturnType<typeof listNotes>>;
+			try {
+				page = await listNotes(env.NOTES, limit, cursor);
+			} catch (error) {
+				if (cursor === undefined || !isInvalidCursor(error)) throw error;
+				return toolError(
+					"That cursor isn't valid. Call list_notes without a cursor to start again.",
+				);
+			}
 			const lines = page.notes.map((n) => `- ${n.title} [${n.category}] (id ${n.id})`);
 			const text = page.notes.length
 				? `${page.notes.length} note(s):\n${lines.join("\n")}${page.nextCursor ? "\nMore notes exist: pass nextCursor to see them." : ""}`

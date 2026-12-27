@@ -1,5 +1,5 @@
-import { exports } from "cloudflare:workers";
-import { describe, expect, it } from "vite-plus/test";
+import { env, exports } from "cloudflare:workers";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 const MCP_URL = "https://example.com/mcp";
 
@@ -92,6 +92,28 @@ describe("learn-mcp-step-02 notes", { timeout: 30_000 }, () => {
 
 		const badCategory = await call(42, "create_note", { title: "x", body: "y", category: "gossip" });
 		expect(badCategory.isError).toBe(true);
+	});
+
+	it("returns a recoverable error for a cursor that isn't valid", async () => {
+		// Cloudflare's live KV rejects a bad cursor, but the local KV accepts any text,
+		// so the test makes KV fail with the same error the live server gave.
+		const list = vi.spyOn(env.NOTES, "list");
+		try {
+			list.mockRejectedValueOnce(new Error("KV GET failed: 400 Invalid cursor"));
+			const reply = await call(50, "list_notes", { cursor: "not-a-real-cursor" });
+			expect(reply.isError).toBe(true);
+			expect(reply.content[0].text).toBe(
+				"That cursor isn't valid. Call list_notes without a cursor to start again.",
+			);
+
+			// Any other KV failure must not be blamed on the cursor.
+			list.mockRejectedValueOnce(new Error("KV GET failed: 500 Internal error"));
+			const outage = await call(51, "list_notes", { cursor: "not-a-real-cursor" });
+			expect(outage.isError).toBe(true);
+			expect(outage.content[0].text).not.toContain("cursor isn't valid");
+		} finally {
+			list.mockRestore();
+		}
 	});
 
 	it("keeps no state between 20 concurrent requests", async () => {
