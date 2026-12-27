@@ -45,6 +45,7 @@ Try each in a new chat in Claude and in ChatGPT with only this step's connector 
 
 - Claude (`claude.png`): "Jot down that I called Ali at Karachi Foods..." → Claude used `create_note` ("Save a new account note") and saved a call note.
 - ChatGPT (`chatgpt.png`): "Jot down that I met Sara at Multan Textiles and she wants a product demo on Monday." → saved a meeting note. Checked on the server: the note was created at 12:02 UTC. An earlier ChatGPT try with the Karachi Foods prompt said "saved", but no new note reached the server, so check the store, not only the reply.
+- ChatGPT, 27 December 2026 (`chatgpt-list-notes.png`): "What notes do I have so far?" → used `list_notes` ("Listed saved account notes") and showed the 3 saved notes.
 
 If a tool is never picked, put the user's words into the start of its description (for example add "remove" or "erase" to `delete_note`, or "jot down" and "log" to `create_note`).
 
